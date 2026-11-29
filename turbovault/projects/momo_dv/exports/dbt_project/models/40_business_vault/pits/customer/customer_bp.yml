@@ -1,0 +1,27 @@
+version: 2
+
+models:
+  - name: customer_bp
+    description: "Point-In-Time table for customer_h"
+    config:
+      tags: ['pit', 'business_vault']
+    columns:
+      - name: hk_customer_h
+        description: "Tracked entity hash key"
+        data_tests:
+          - not_null
+      - name: hk_customer_d
+        description: "Dimension key"
+        data_tests:
+          - unique
+          - not_null
+      - name: sdts
+        description: "Snapshot date timestamp"
+      - name: customer_identity_s_ldts
+        description: "Load date timestamp for customer_identity_s"
+      - name: customer_identity_s_ledts
+        description: "Load end date timestamp for customer_identity_s"
+      - name: customer_profile_s_ldts
+        description: "Load date timestamp for customer_profile_s"
+      - name: customer_profile_s_ledts
+        description: "Load end date timestamp for customer_profile_s"

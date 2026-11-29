@@ -1,0 +1,83 @@
+name: Data Vault lab — end-to-end
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      batches:
+        description: "Number of delivery batches"
+        default: "3"
+      customers:
+        description: "Customers per country (batch 1)"
+        default: "500"
+      txns:
+        description: "Transactions per batch"
+        default: "5000"
+
+jobs:
+  e2e-postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: lab
+          POSTGRES_PASSWORD: lab
+          POSTGRES_DB: dvlab
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U lab -d dvlab"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+
+    env:
+      DV_PG_HOST: localhost
+      DV_PG_PORT: "5432"
+      DV_PG_USER: lab
+      DV_PG_PASSWORD: lab
+      DV_PG_DB: dvlab
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install TurboVault Engine + dbt
+        run: |
+          pip install -r requirements.txt
+          turbovault --version
+          dbt --version
+
+      - name: Run pipeline (generate -> TurboVault -> dbt build per batch -> reconcile)
+        run: >
+          python scripts/pipeline.py --fresh
+          --batches ${{ inputs.batches || '3' }}
+          --customers ${{ inputs.customers || '500' }}
+          --txns ${{ inputs.txns || '5000' }}
+
+      - name: Check TurboVault output is unchanged (determinism / version drift)
+        if: always()
+        run: |
+          if git diff --quiet -- turbovault/projects/momo_dv/exports; then
+            echo "Generated dbt project identical to the committed one."
+          else
+            echo "::warning::TurboVault generated a different dbt project than the committed one."
+            git --no-pager diff --stat -- turbovault/projects/momo_dv/exports
+          fi
+
+      - name: Upload dbt logs and artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dbt-artifacts
+          path: |
+            turbovault/projects/momo_dv/exports/dbt_project/logs/
+            turbovault/projects/momo_dv/exports/dbt_project/target/run_results.json
+            turbovault/projects/momo_dv/exports/dbt_project/target/manifest.json
+          if-no-files-found: ignore

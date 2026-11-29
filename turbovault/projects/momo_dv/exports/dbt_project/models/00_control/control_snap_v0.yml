@@ -1,0 +1,13 @@
+version: 2
+
+models:
+  - name: control_snap_v0
+    description: "Snapshot control table (base configuration)"
+    config:
+      tags: ['snapshot_control', 'control']
+    columns:
+      - name: sdts
+        description: "Snapshot date timestamp"
+        data_tests:
+          - unique
+          - not_null

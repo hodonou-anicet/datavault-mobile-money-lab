@@ -1,0 +1,20 @@
+version: 2
+
+models:
+  - name: stg__momo_core__wallet
+    description: "Staging model for wallet from MOMO_CORE"
+    config:
+      tags: ['staging', 'momo_core']
+    columns:
+      - name: rsrc
+        description: "Record source identifier"
+      - name: ldts
+        description: "Load date timestamp"
+      - name: hk_wallet_h
+        description: "Hash key"
+      - name: hk_customer_h
+        description: "Hash key"
+      - name: hk_customer_wallet_l
+        description: "Hash key"
+      - name: hd_wallet_s
+        description: "Hash diff for wallet_s"

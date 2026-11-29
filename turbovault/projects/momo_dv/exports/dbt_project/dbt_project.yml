@@ -1,0 +1,31 @@
+name: 'momo_dv'
+version: '1.0.0'
+config-version: 2
+
+profile: 'momo_lab'
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  momo_dv:
+    00_control:
+      +schema: control
+      +materialized: table
+    20_staging:
+      +schema: stage
+      +materialized: view
+    30_raw_vault:
+      +schema: rdv
+      +materialized: incremental
+    40_business_vault:
+      +schema: bdv
+      +materialized: table

@@ -1,0 +1,22 @@
+version: 2
+
+models:
+  - name: customer_contact_ms_v0
+    description: "Multi-active satellite for customer_h"
+    config:
+      tags: ['satellite', 'multi_active', 'raw_vault', 'customer']
+    columns:
+      - name: hk_customer_h
+        description: "Parent entity hash key"
+        data_tests:
+          - not_null
+      - name: hd_customer_contact_ms
+        description: "Hash diff for change detection"
+      - name: contact_value
+        description: "Payload column"
+      - name: contact_type
+        description: "Payload column (multi-active key)"
+      - name: ldts
+        description: "Load date timestamp"
+      - name: rsrc
+        description: "Record source"

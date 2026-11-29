@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: customer_wallet_l
+    description: "Standard link for customer_wallet_l"
+    config:
+      tags: ['link', 'raw_vault', 'wallet']
+    columns:
+      - name: hk_customer_wallet_l
+        description: "Link hash key"
+        data_tests:
+          - unique
+          - not_null
+      - name: hk_customer_h
+        description: "Foreign key to hub"
+        data_tests:
+          - not_null
+      - name: hk_wallet_h
+        description: "Foreign key to hub"
+        data_tests:
+          - not_null
+      - name: ldts
+        description: "Load date timestamp"
+      - name: rsrc
+        description: "Record source"

@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: dvlab-postgres
+    environment:
+      POSTGRES_USER: lab
+      POSTGRES_PASSWORD: lab
+      POSTGRES_DB: dvlab
+    ports:
+      - "5432:5432"
+    volumes:
+      - dvlab-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lab -d dvlab"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  dvlab-pgdata:

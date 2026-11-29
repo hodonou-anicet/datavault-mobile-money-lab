@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: customer_h
+    description: "Standard hub for customer_h"
+    config:
+      tags: ['hub', 'raw_vault', 'customer']
+    columns:
+      - name: hk_customer_h
+        description: "Hash key for customer_h"
+        data_tests:
+          - unique
+          - not_null
+      - name: country_code
+        description: "Business key column"
+        data_tests:
+          - not_null
+      - name: customer_id
+        description: "Business key column"
+        data_tests:
+          - not_null
+      - name: ldts
+        description: "Load date timestamp"
+      - name: rsrc
+        description: "Record source"

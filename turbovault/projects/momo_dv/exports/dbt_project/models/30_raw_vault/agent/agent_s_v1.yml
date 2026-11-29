@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: agent_s_v1
+    description: "Standard satellite v1 (with load_end_date) for agent_h"
+    config:
+      tags: ['satellite', 'v1', 'raw_vault', 'agent']
+    columns:
+      - name: hk_agent_h
+        description: "Parent entity hash key"
+        data_tests:
+          - not_null
+      - name: hd_agent_s
+        description: "Hash diff for change detection"
+      - name: agent_name
+        description: "Payload column"
+      - name: region
+        description: "Payload column"
+      - name: tier
+        description: "Payload column"
+      - name: ldts
+        description: "Load date timestamp"
+      - name: load_end_date
+        description: "Load end date (when this version was superseded)"
+      - name: is_current
+        description: "Flag indicating if this is the current version"

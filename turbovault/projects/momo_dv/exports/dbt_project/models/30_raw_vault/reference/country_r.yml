@@ -1,0 +1,7 @@
+version: 2
+
+models:
+  - name: country_r
+    description: "Reference table combining country_rh with satellites"
+    config:
+      tags: ['reference_table', 'raw_vault']

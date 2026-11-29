@@ -1,0 +1,15 @@
+version: 2
+
+models:
+  - name: control_snap_v1
+    description: "Snapshot control logic (retention patterns)"
+    config:
+      tags: ['snapshot_control', 'control']
+    columns:
+      - name: sdts
+        description: "Snapshot date timestamp"
+        data_tests:
+          - unique
+          - not_null
+      - name: is_active
+        description: "Snapshot logic: monthly, weekly, yearly, daily"

@@ -1,0 +1,14 @@
+version: 2
+
+models:
+  - name: stg__momo_core__country
+    description: "Staging model for country from MOMO_CORE"
+    config:
+      tags: ['staging', 'momo_core']
+    columns:
+      - name: rsrc
+        description: "Record source identifier"
+      - name: ldts
+        description: "Load date timestamp"
+      - name: hd_country_rs
+        description: "Hash diff for country_rs"

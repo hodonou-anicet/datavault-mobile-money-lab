@@ -1,0 +1,20 @@
+version: 2
+
+models:
+  - name: stg__momo_core__transaction
+    description: "Staging model for transaction from MOMO_CORE"
+    config:
+      tags: ['staging', 'momo_core']
+    columns:
+      - name: rsrc
+        description: "Record source identifier"
+      - name: ldts
+        description: "Load date timestamp"
+      - name: hk_sender_wallet_h
+        description: "Hash key"
+      - name: hk_receiver_wallet_h
+        description: "Hash key"
+      - name: hk_agent_h
+        description: "Hash key"
+      - name: hk_transaction_nl
+        description: "Hash key"
