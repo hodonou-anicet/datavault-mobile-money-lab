@@ -22,7 +22,8 @@ for the maintainers) · **reported** (link to upstream issue/PR).
 | [TV-07](#tv-07) | TurboVault | low | confirmed | `config.example.yml` uses an `hd_` prefix for hash keys |
 | [TV-08](#tv-08) | TurboVault | low | confirmed | Excel format docs miss columns used by the sample workbook |
 | [TV-09](#tv-09) | TurboVault | info | confirmed | Telemetry is on by default with no runtime notice |
-| [DV-01](#dv-01) | datavault4dbt | medium | confirmed + by code reading | Package-level `vars` defaults are invisible to root models: `first_day_of_week` falls back to `1` on every adapter |
+| [TV-10](#tv-10) | TurboVault | medium | confirmed | Generated `dbt_project.yml` does not include datavault4dbt's global `vars` |
+| [DV-01](#dv-01) | datavault4dbt | medium | confirmed + by code reading | `first_day_of_week` has no per-adapter fallback: wrong week start on 5 adapters when the var is not copied |
 | [DV-02](#dv-02) | datavault4dbt | low | confirmed | `dbt_project.yml` still says `version: 2.0.0` at tag `v2.4.0` |
 | [Q-01](#q-01) | both | question | — | PIT rows for every snapshot since 2020-01-01, before any data exists |
 | [Q-02](#q-02) | datavault4dbt | question | — | Reference table view exposes the ghost record as a business row |
@@ -113,9 +114,11 @@ Suggestion: emit the minimum version the templates actually need (`>=1.9.0`, or
   DuckDB, BigQuery, SQL Server…).
 * Repro: remove `Load_Date_Column` for one table → `dbt run -s <stage>` →
   `function sysdate() does not exist … CAST( sysdate() as TIMESTAMPTZ ) AS ldts`.
-* Suggested fix: default to the adapter-dispatched macro datavault4dbt already ships,
-  `{{ datavault4dbt.current_timestamp() }}` — portable across every supported adapter.
-  (PR candidate.)
+* Suggested fix (verified): default to the adapter-dispatched macro datavault4dbt
+  already ships, `{{ datavault4dbt.current_timestamp() }}` — on PostgreSQL it compiles
+  to `CAST( now() as TIMESTAMPTZ ) AS ldts` and the stage builds. The default lives in
+  `backend/engine/services/source_values.py` (`DEFAULT_LOAD_DATE`). Note: the SQLMesh
+  renderer already transpiles `sysdate()` per dialect; the dbt path does not.
 
 ## TV-07
 
@@ -140,28 +143,41 @@ documented in the README with two opt-outs (`TURBOVAULT_DISABLE_TELEMETRY=1`,
 one-time notice on first run (as dbt does), which matters for regulated
 environments (banks, telcos) where outbound calls must be declared.
 
+## TV-10
+
+**Generated `dbt_project.yml` does not include datavault4dbt's global `vars`.**
+datavault4dbt asks users to copy its global variable defaults into their own
+`dbt_project.yml` (see DV-01). The project TurboVault generates has no `vars:` block,
+so every generated project runs on macro fallbacks — visible as the
+`first_day_of_week` warning on every `dbt build`. Suggestion: emit the datavault4dbt
+`vars` block (or at least the adapter-dependent ones) in the generated
+`dbt_project.yml`, so generated projects are explicit and tunable.
+
 ## DV-01
 
-**Package `vars` defaults are not visible to the root project's models.**
+**`first_day_of_week` has no per-adapter fallback.**
 
-* Every `dbt build` on PostgreSQL prints:
-  `Warning: Adapter 'postgres' not found in 'first_day_of_week' variable. Defaulting to 1.`
-  although `datavault4dbt/dbt_project.yml` defines
-  `datavault4dbt.first_day_of_week: {"postgres": "1", …}`.
-* Cause: dbt scopes `vars:` declared in a package's `dbt_project.yml` to that
-  package's own nodes. `control_snap_v0` is a root-project model, so
-  `var('datavault4dbt.first_day_of_week')` resolves to `none`.
-* Most supporting macros (`beginning_of_all_times`, …) survive this because each
-  adapter has a hard-coded fallback. `first_day_of_week` only has `default__` with
-  fallback `1` → on adapters whose intended value is `2` (**bigquery, synapse, fabric,
-  oracle, sqlserver**) `is_beginning_of_week` / `is_end_of_week` are computed for the
-  wrong weekday, silently shifting the weekly snapshot logic of `control_snap_v1`
-  and every PIT using it — unless the user copies the var into their own project.
-  (Logic verified in `macros/tables/bigquery/control_snap_v0.sql`: BigQuery
-  `DAYOFWEEK` 1 = Sunday.)
-* Suggestion: adapter-specific fallbacks in `first_day_of_week` (like the other
-  supporting macros), and/or TurboVault emitting the `vars` block in the generated
-  `dbt_project.yml`.
+* The datavault4dbt README says the global variable defaults "are set inside the
+  packages `dbt_project.yml` and should be copied to your own `dbt_project.yml`":
+  dbt scopes a package's `vars:` to the package's own nodes, so root-project models
+  never see them unless they are copied.
+* Most supporting macros cope with a missing variable through per-adapter
+  implementations with hard-coded fallbacks equal to the documented defaults
+  (e.g. `beginning_of_all_times`). `first_day_of_week` only has `default__`, which
+  falls back to `1` on **every** adapter.
+* The documented default is `2` for **bigquery, synapse, fabric, oracle, sqlserver**.
+  On those adapters a project that did not copy the variable gets
+  `is_beginning_of_week` / `is_end_of_week` for the wrong weekday (BigQuery
+  `DAYOFWEEK` 1 = Sunday), silently shifting the weekly logic of `control_snap_v1`
+  and every PIT using it — only a warning is printed.
+* The warning is misleading: `Adapter 'postgres' not found in 'first_day_of_week'
+  variable` — the adapter is in the package mapping; the variable is simply not set
+  in the root project.
+* Reproduced on PostgreSQL (warning on every run, locally and in CI); adding
+  `vars: {datavault4dbt.first_day_of_week: {"postgres": "1"}}` to the root project
+  removes it. Impact on the five other adapters verified by code reading
+  (`macros/tables/<adapter>/control_snap_v0.sql`).
+* Suggestion: per-adapter fallback equal to the documented defaults + a clearer warning.
 
 ## DV-02
 
