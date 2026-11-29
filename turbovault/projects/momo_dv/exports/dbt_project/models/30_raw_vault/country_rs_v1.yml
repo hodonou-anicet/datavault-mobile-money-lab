@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: country_rs_v1
+    description: "Reference satellite v1 (with load_end_date) for country_rh"
+    config:
+      tags: ['satellite', 'v1', 'raw_vault']
+    columns:
+      - name: country_code
+        description: "Parent reference key"
+        data_tests:
+          - not_null
+      - name: hd_country_rs
+        description: "Hash diff for change detection"
+      - name: country_name
+        description: "Payload column"
+      - name: currency
+        description: "Payload column"
+      - name: utc_offset_hours
+        description: "Payload column"
+      - name: ldts
+        description: "Load date timestamp"
+      - name: load_end_date
+        description: "Load end date (when this version was superseded)"
+      - name: is_current
+        description: "Flag indicating if this is the current version"

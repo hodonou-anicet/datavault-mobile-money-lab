@@ -1,0 +1,45 @@
+version: 2
+
+models:
+  - name: transaction_nl
+    description: "Non-Historized link for transaction_nl"
+    config:
+      tags: ['link', 'non_historized', 'raw_vault', 'transaction']
+    columns:
+      - name: hk_transaction_nl
+        description: "Link hash key"
+        data_tests:
+          - unique
+          - not_null
+      - name: hk_sender_wallet_h
+        description: "Foreign key to hub"
+        data_tests:
+          - not_null
+      - name: hk_receiver_wallet_h
+        description: "Foreign key to hub"
+        data_tests:
+          - not_null
+      - name: hk_agent_h
+        description: "Foreign key to hub"
+        data_tests:
+          - not_null
+      - name: txn_id
+        description: "Dependent child key"
+      - name: txn_ts_local
+        description: "Payload column"
+      - name: txn_type
+        description: "Payload column"
+      - name: amount
+        description: "Payload column"
+      - name: fee
+        description: "Payload column"
+      - name: currency
+        description: "Payload column"
+      - name: status
+        description: "Payload column"
+      - name: country_code
+        description: "Payload column"
+      - name: ldts
+        description: "Load date timestamp"
+      - name: rsrc
+        description: "Record source"

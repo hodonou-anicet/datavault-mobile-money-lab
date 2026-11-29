@@ -1,0 +1,12 @@
+momo_lab:
+  target: postgres
+  outputs:
+    postgres:
+      type: postgres
+      host: "{{ env_var('DV_PG_HOST', 'localhost') }}"
+      port: "{{ env_var('DV_PG_PORT', '5432') | int }}"
+      user: "{{ env_var('DV_PG_USER', 'lab') }}"
+      password: "{{ env_var('DV_PG_PASSWORD', 'lab') }}"
+      dbname: "{{ env_var('DV_PG_DB', 'dvlab') }}"
+      schema: dv
+      threads: 4

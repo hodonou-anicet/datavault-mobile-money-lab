@@ -1,0 +1,24 @@
+version: 2
+
+models:
+  - name: agent_s_v0
+    description: "Standard satellite for agent_h"
+    config:
+      tags: ['satellite', 'standard', 'raw_vault', 'agent']
+    columns:
+      - name: hk_agent_h
+        description: "Parent entity hash key"
+        data_tests:
+          - not_null
+      - name: hd_agent_s
+        description: "Hash diff for change detection"
+      - name: agent_name
+        description: "Payload column"
+      - name: region
+        description: "Payload column"
+      - name: tier
+        description: "Payload column"
+      - name: ldts
+        description: "Load date timestamp"
+      - name: rsrc
+        description: "Record source"

@@ -1,0 +1,20 @@
+project:
+  name: momo_dv
+  description: ''
+configuration:
+  stage_schema: stage
+  rdv_schema: rdv
+  bdv_schema: bdv
+  profile_name: momo_lab
+  control_schema: control
+  control_materialization: table
+  staging_materialization: view
+  raw_vault_materialization: incremental
+  business_vault_materialization: table
+  model_specific_materializations: true
+output:
+  create_zip: false
+  export_sources: true
+source:
+  type: excel
+  path: ../metadata/mobile_money_dv.xlsx

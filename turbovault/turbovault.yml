@@ -1,0 +1,7 @@
+database:
+  engine: sqlite3
+  name: db.sqlite3
+defaults:
+  stage_schema: stage
+  rdv_schema: rdv
+  bdv_schema: bdv

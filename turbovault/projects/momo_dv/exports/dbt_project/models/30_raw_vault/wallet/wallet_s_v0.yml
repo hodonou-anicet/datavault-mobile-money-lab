@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: wallet_s_v0
+    description: "Standard satellite for wallet_h"
+    config:
+      tags: ['satellite', 'standard', 'raw_vault', 'wallet']
+    columns:
+      - name: hk_wallet_h
+        description: "Parent entity hash key"
+        data_tests:
+          - not_null
+      - name: hd_wallet_s
+        description: "Hash diff for change detection"
+      - name: wallet_type
+        description: "Payload column"
+      - name: currency
+        description: "Payload column"
+      - name: status
+        description: "Payload column"
+      - name: opened_at
+        description: "Payload column"
+      - name: ldts
+        description: "Load date timestamp"
+      - name: rsrc
+        description: "Record source"

@@ -1,0 +1,24 @@
+version: 2
+
+models:
+  - name: country_rs_v0
+    description: "Reference satellite for country_rh"
+    config:
+      tags: ['satellite', 'reference', 'raw_vault']
+    columns:
+      - name: country_code
+        description: "Parent reference key"
+        data_tests:
+          - not_null
+      - name: hd_country_rs
+        description: "Hash diff for change detection"
+      - name: country_name
+        description: "Payload column"
+      - name: currency
+        description: "Payload column"
+      - name: utc_offset_hours
+        description: "Payload column"
+      - name: ldts
+        description: "Load date timestamp"
+      - name: rsrc
+        description: "Record source"

@@ -1,0 +1,18 @@
+version: 2
+
+models:
+  - name: stg__momo_core__customer
+    description: "Staging model for customer from MOMO_CORE"
+    config:
+      tags: ['staging', 'momo_core']
+    columns:
+      - name: rsrc
+        description: "Record source identifier"
+      - name: ldts
+        description: "Load date timestamp"
+      - name: hk_customer_h
+        description: "Hash key"
+      - name: hd_customer_identity_s
+        description: "Hash diff for customer_identity_s"
+      - name: hd_customer_profile_s
+        description: "Hash diff for customer_profile_s"

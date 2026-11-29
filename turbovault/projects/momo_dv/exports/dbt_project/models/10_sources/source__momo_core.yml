@@ -1,0 +1,104 @@
+version: 2
+
+sources:
+  - name: momo_core
+    schema: raw_momo
+    tables:
+      - name: agent
+        description: "Source table from MOMO_CORE"
+        columns:
+          - name: agent_code
+            data_type: ""
+          - name: agent_name
+            data_type: ""
+          - name: region
+            data_type: ""
+          - name: tier
+            data_type: ""
+      - name: country
+        description: "Source table from MOMO_CORE"
+        columns:
+          - name: country_code
+            data_type: ""
+          - name: country_name
+            data_type: ""
+          - name: currency
+            data_type: ""
+          - name: utc_offset_hours
+            data_type: ""
+      - name: customer
+        description: "Source table from MOMO_CORE"
+        columns:
+          - name: birth_date
+            data_type: ""
+          - name: city
+            data_type: ""
+          - name: country_code
+            data_type: ""
+          - name: customer_id
+            data_type: ""
+          - name: first_name
+            data_type: ""
+          - name: gender
+            data_type: ""
+          - name: kyc_level
+            data_type: ""
+          - name: last_name
+            data_type: ""
+          - name: segment
+            data_type: ""
+          - name: updated_at
+            data_type: ""
+      - name: customer_contact
+        description: "Source table from MOMO_CORE"
+        columns:
+          - name: contact_type
+            data_type: ""
+          - name: contact_value
+            data_type: ""
+          - name: country_code
+            data_type: ""
+          - name: customer_id
+            data_type: ""
+      - name: transaction
+        description: "Source table from MOMO_CORE"
+        columns:
+          - name: agent_code
+            data_type: ""
+          - name: amount
+            data_type: ""
+          - name: country_code
+            data_type: ""
+          - name: currency
+            data_type: ""
+          - name: fee
+            data_type: ""
+          - name: receiver_wallet_id
+            data_type: ""
+          - name: sender_wallet_id
+            data_type: ""
+          - name: status
+            data_type: ""
+          - name: txn_id
+            data_type: ""
+          - name: txn_ts_local
+            data_type: ""
+          - name: txn_type
+            data_type: ""
+      - name: wallet
+        description: "Source table from MOMO_CORE"
+        columns:
+          - name: country_code
+            data_type: ""
+          - name: currency
+            data_type: ""
+          - name: customer_id
+            data_type: ""
+          - name: opened_at
+            data_type: ""
+          - name: status
+            data_type: ""
+          - name: wallet_id
+            data_type: ""
+          - name: wallet_type
+            data_type: ""

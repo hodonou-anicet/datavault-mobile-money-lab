@@ -221,3 +221,15 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ---- Data Vault lab ----
+# generated synthetic data (re-created by generator/generate_data.py)
+data/
+# TurboVault workspace state (re-created by scripts/pipeline.py)
+turbovault/db.sqlite3
+# dbt artefacts
+target/
+dbt_packages/
+logs/
+package-lock.yml
+.user.yml

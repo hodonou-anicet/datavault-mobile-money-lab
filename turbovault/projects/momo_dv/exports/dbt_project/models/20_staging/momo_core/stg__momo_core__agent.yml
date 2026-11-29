@@ -1,0 +1,16 @@
+version: 2
+
+models:
+  - name: stg__momo_core__agent
+    description: "Staging model for agent from MOMO_CORE"
+    config:
+      tags: ['staging', 'momo_core']
+    columns:
+      - name: rsrc
+        description: "Record source identifier"
+      - name: ldts
+        description: "Load date timestamp"
+      - name: hk_agent_h
+        description: "Hash key"
+      - name: hd_agent_s
+        description: "Hash diff for agent_s"

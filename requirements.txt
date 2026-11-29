@@ -1,0 +1,5 @@
+# One virtual environment for the whole lab (Python 3.12+)
+turbovault-engine==0.25.0
+dbt-core>=1.10,<2
+dbt-postgres>=1.9,<2
+openpyxl>=3.1

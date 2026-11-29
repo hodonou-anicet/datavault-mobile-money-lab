@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: transaction_nhs_v0
+    description: "Non-historized satellite for transaction_nl"
+    config:
+      tags: ['satellite', 'non_historized', 'raw_vault', 'transaction']
+    columns:
+      - name: hk_transaction_nl
+        description: "Parent entity hash key"
+        data_tests:
+          - not_null
+      - name: txn_type
+        description: "Payload column"
+      - name: amount
+        description: "Payload column"
+      - name: fee
+        description: "Payload column"
+      - name: currency
+        description: "Payload column"
+      - name: status
+        description: "Payload column"
+      - name: ldts
+        description: "Load date timestamp"
+      - name: rsrc
+        description: "Record source"
