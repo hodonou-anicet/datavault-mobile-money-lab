@@ -131,4 +131,4 @@ TurboVault Engine sends anonymous usage statistics by default
 Apache 2.0 for this repository. TurboVault Engine (AGPL-3.0) and datavault4dbt
 (Apache 2.0) are used as dependencies, not vendored.
 
-Author: [hodonou-anicet](https://github.com/hodonou-anicet) — AZ-DATA Academy.
+Author: [hodonou-anicet](https://github.com/hodonou-anicet).
