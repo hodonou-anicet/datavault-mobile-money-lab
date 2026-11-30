@@ -18,11 +18,11 @@ for the maintainers) · **reported** (link to upstream issue/PR).
 | [TV-03](#tv-03) | TurboVault | medium | confirmed | `project init --name` silently overwrites an existing `config.yml` |
 | [TV-04](#tv-04) | TurboVault | low | confirmed | Fresh clone of a committed workspace needs `workspace init --overwrite` |
 | [TV-05](#tv-05) | TurboVault | medium | confirmed | Generated `packages.yml` allows datavault4dbt `>=1.0.0`, but generated models need `>=1.9.0` |
-| [TV-06](#tv-06) | TurboVault | **high** | confirmed | Default load date `sysdate()` breaks stages on PostgreSQL (and other adapters) |
-| [TV-07](#tv-07) | TurboVault | low | confirmed | `config.example.yml` uses an `hd_` prefix for hash keys |
+| [TV-06](#tv-06) | TurboVault | **high** | reported [#246](https://github.com/ScalefreeCOM/turbovault-engine/issues/246) | Default load date `sysdate()` breaks stages on PostgreSQL (and other adapters) |
+| [TV-07](#tv-07) | TurboVault | low | already known [#165](https://github.com/ScalefreeCOM/turbovault-engine/issues/165) | `config.example.yml` uses an `hd_` prefix for hash keys |
 | [TV-08](#tv-08) | TurboVault | low | confirmed | Excel format docs miss columns used by the sample workbook |
 | [TV-09](#tv-09) | TurboVault | info | confirmed | Telemetry is on by default with no runtime notice |
-| [TV-10](#tv-10) | TurboVault | medium | confirmed | Generated `dbt_project.yml` does not include datavault4dbt's global `vars` |
+| [TV-10](#tv-10) | TurboVault | low | suggestion | Generated `dbt_project.yml` has an empty `vars:` block by default |
 | [TV-11](#tv-11) | TurboVault | **high** | confirmed | `project init --config` silently drops the `default_*` source-value settings from `config.yml` |
 | [DV-01](#dv-01) | datavault4dbt | medium | confirmed + by code reading | `first_day_of_week` has no per-adapter fallback: wrong week start on 5 adapters when the var is not copied |
 | [DV-02](#dv-02) | datavault4dbt | low | confirmed | `dbt_project.yml` still says `version: 2.0.0` at tag `v2.4.0` |
@@ -124,6 +124,9 @@ Suggestion: emit the minimum version the templates actually need (`>=1.9.0`, or
 
 ## TV-07
 
+Already reported upstream as #165.
+
+
 `config.example.yml` shows `hashkey_naming: "hd_[[ entity_name ]]"` — the `hd_`
 prefix is the hashdiff convention; the documented default is `hk_[[ entity_name ]]`.
 Copy-pasting the example produces hash keys named like hashdiffs.
@@ -147,13 +150,14 @@ environments (banks, telcos) where outbound calls must be declared.
 
 ## TV-10
 
-**Generated `dbt_project.yml` does not include datavault4dbt's global `vars`.**
-datavault4dbt asks users to copy its global variable defaults into their own
-`dbt_project.yml` (see DV-01). The project TurboVault generates has no `vars:` block,
-so every generated project runs on macro fallbacks — visible as the
-`first_day_of_week` warning on every `dbt build`. Suggestion: emit the datavault4dbt
-`vars` block (or at least the adapter-dependent ones) in the generated
-`dbt_project.yml`, so generated projects are explicit and tunable.
+**Generated `dbt_project.yml` has no datavault4dbt `vars` by default.**
+TurboVault can write a `vars:` block from `dbt_project.vars` in `config.yml`
+(verified: it works and survives `project init --config`), but it is empty unless
+the user fills it. datavault4dbt asks users to copy its global variable defaults
+into their own project (see DV-01), so generated projects run on macro fallbacks —
+visible as the `first_day_of_week` warning on every `dbt build`. Suggestion: seed
+`dbt_project.vars` with datavault4dbt's defaults (or at least the adapter-dependent
+ones) when a project is created, or document the setting next to the generation docs.
 
 ## TV-11
 
@@ -176,6 +180,11 @@ The loss is effective, not cosmetic: after `project init --config`, `generate`
 falls back to `sysdate()` (TV-06) although the project asked for another load date.
 Setting the same key *after* init and running `generate` works. Since the docs call
 `config.yml` "the single source of truth", rewriting it should never drop keys.
+
+Cause: `write_project_config()` (`backend/engine/services/project_config.py`)
+serialises a hard-coded list of fields; besides the three above it also omits
+`bdv_database` and the output-dir overrides (by code reading). `apply_settings()` in
+the same module already does a safe load-merge-validate round-trip.
 
 ## DV-01
 
