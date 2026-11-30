@@ -23,6 +23,7 @@ for the maintainers) · **reported** (link to upstream issue/PR).
 | [TV-08](#tv-08) | TurboVault | low | confirmed | Excel format docs miss columns used by the sample workbook |
 | [TV-09](#tv-09) | TurboVault | info | confirmed | Telemetry is on by default with no runtime notice |
 | [TV-10](#tv-10) | TurboVault | medium | confirmed | Generated `dbt_project.yml` does not include datavault4dbt's global `vars` |
+| [TV-11](#tv-11) | TurboVault | **high** | confirmed | `project init --config` silently drops the `default_*` source-value settings from `config.yml` |
 | [DV-01](#dv-01) | datavault4dbt | medium | confirmed + by code reading | `first_day_of_week` has no per-adapter fallback: wrong week start on 5 adapters when the var is not copied |
 | [DV-02](#dv-02) | datavault4dbt | low | confirmed | `dbt_project.yml` still says `version: 2.0.0` at tag `v2.4.0` |
 | [Q-01](#q-01) | both | question | — | PIT rows for every snapshot since 2020-01-01, before any data exists |
@@ -76,7 +77,8 @@ The first thing a new user runs should be warning-free; rename one group in the 
 Repro: commit a project with a customised `config.yml` (e.g. `profile_name: momo_lab`),
 clone fresh (no `db.sqlite3`), run `turbovault project init --name momo_dv --source …`
 → `config.yml` is rewritten with defaults (`profile_name: default`), no warning.
-Workaround used in this repo: `turbovault project init --config projects/momo_dv/config.yml`.
+Workaround used in this repo: `turbovault project init --config projects/momo_dv/config.yml`
+— which keeps most fields but not all of them (see TV-11).
 Suggestion: refuse or warn when the file exists (like `workspace init` does), or reuse it.
 
 ## TV-04
@@ -153,6 +155,28 @@ so every generated project runs on macro fallbacks — visible as the
 `vars` block (or at least the adapter-dependent ones) in the generated
 `dbt_project.yml`, so generated projects are explicit and tunable.
 
+## TV-11
+
+**`project init --config` rewrites `config.yml` and drops documented settings.**
+
+Repro: put these documented keys in `projects/<p>/config.yml`, start from an empty
+workspace database, run `turbovault project init --config projects/<p>/config.yml`,
+then diff the file:
+
+```
+LOST:  configuration.default_load_date_value
+       configuration.default_record_source_value
+       configuration.default_static_part_of_record_source
+       output.dbml_output_dir
+KEPT:  hashkey_naming, hashdiff_naming, stage_naming, include_source_columns,
+       add_default_tags, use_delivery_method, profile_name, schemas, materializations
+```
+
+The loss is effective, not cosmetic: after `project init --config`, `generate`
+falls back to `sysdate()` (TV-06) although the project asked for another load date.
+Setting the same key *after* init and running `generate` works. Since the docs call
+`config.yml` "the single source of truth", rewriting it should never drop keys.
+
 ## DV-01
 
 **`first_day_of_week` has no per-adapter fallback.**
@@ -177,6 +201,9 @@ so every generated project runs on macro fallbacks — visible as the
   `vars: {datavault4dbt.first_day_of_week: {"postgres": "1"}}` to the root project
   removes it. Impact on the five other adapters verified by code reading
   (`macros/tables/<adapter>/control_snap_v0.sql`).
+* Weekday numbering checked in each adapter's `control_snap_v0`: on bigquery,
+  sqlserver/fabric/synapse and oracle `1` = Sunday and `2` = Monday, so the fallback
+  flags Sunday/Saturday as beginning/end of week instead of Monday/Sunday.
 * Suggestion: per-adapter fallback equal to the documented defaults + a clearer warning.
 
 ## DV-02
