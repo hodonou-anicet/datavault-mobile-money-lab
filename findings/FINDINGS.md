@@ -18,12 +18,12 @@ for the maintainers) · **reported** (link to upstream issue/PR).
 | [TV-03](#tv-03) | TurboVault | medium | confirmed | `project init --name` silently overwrites an existing `config.yml` |
 | [TV-04](#tv-04) | TurboVault | low | confirmed | Fresh clone of a committed workspace needs `workspace init --overwrite` |
 | [TV-05](#tv-05) | TurboVault | medium | confirmed | Generated `packages.yml` allows datavault4dbt `>=1.0.0`, but generated models need `>=1.9.0` |
-| [TV-06](#tv-06) | TurboVault | **high** | reported [#246](https://github.com/ScalefreeCOM/turbovault-engine/issues/246) | Default load date `sysdate()` breaks stages on PostgreSQL (and other adapters) |
+| [TV-06](#tv-06) | TurboVault | **high** | reported [#246](https://github.com/ScalefreeCOM/turbovault-engine/issues/246) + [fix](https://github.com/hodonou-anicet/turbovault-engine/tree/fix/portable-default-load-date) | Default load date `sysdate()` breaks stages on PostgreSQL (and other adapters) |
 | [TV-07](#tv-07) | TurboVault | low | already known [#165](https://github.com/ScalefreeCOM/turbovault-engine/issues/165) | `config.example.yml` uses an `hd_` prefix for hash keys |
 | [TV-08](#tv-08) | TurboVault | low | confirmed | Excel format docs miss columns used by the sample workbook |
 | [TV-09](#tv-09) | TurboVault | info | confirmed | Telemetry is on by default with no runtime notice |
 | [TV-10](#tv-10) | TurboVault | low | suggestion | Generated `dbt_project.yml` has an empty `vars:` block by default |
-| [TV-11](#tv-11) | TurboVault | **high** | confirmed | `project init --config` silently drops the `default_*` source-value settings from `config.yml` |
+| [TV-11](#tv-11) | TurboVault | **high** | confirmed, not reported yet | `project init --config` silently drops the `default_*` source-value settings from `config.yml` |
 | [DV-01](#dv-01) | datavault4dbt | medium | reported [#541](https://github.com/ScalefreeCOM/datavault4dbt/issues/541) | `first_day_of_week` has no per-adapter fallback: wrong week start on 5 adapters when the var is not copied |
 | [DV-02](#dv-02) | datavault4dbt | low | confirmed | `dbt_project.yml` still says `version: 2.0.0` at tag `v2.4.0` |
 | [Q-01](#q-01) | both | question | — | PIT rows for every snapshot since 2020-01-01, before any data exists |
@@ -121,6 +121,13 @@ Suggestion: emit the minimum version the templates actually need (`>=1.9.0`, or
   to `CAST( now() as TIMESTAMPTZ ) AS ldts` and the stage builds. The default lives in
   `backend/engine/services/source_values.py` (`DEFAULT_LOAD_DATE`). Note: the SQLMesh
   renderer already transpiles `sysdate()` per dialect; the dbt path does not.
+* **Fix:** branch [`fix/portable-default-load-date`](https://github.com/hodonou-anicet/turbovault-engine/tree/fix/portable-default-load-date)
+  (commit `fdcf349`, [diff against `main`](https://github.com/ScalefreeCOM/turbovault-engine/compare/main...hodonou-anicet:turbovault-engine:fix/portable-default-load-date)),
+  offered in a comment on #246 because the repository only accepts pull requests from
+  collaborators. dbt stages write the default as `{{ datavault4dbt.current_timestamp() }}`;
+  SQLMesh output and user-set values are unchanged; the dbt import treats the generated
+  default as "inherit". 5 new tests, full suite 1198 passed, `test_round_trip.py` passed,
+  end-to-end `dbt build` 70/70 on PostgreSQL.
 
 ## TV-07
 
