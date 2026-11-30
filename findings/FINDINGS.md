@@ -24,7 +24,7 @@ for the maintainers) · **reported** (link to upstream issue/PR).
 | [TV-09](#tv-09) | TurboVault | info | confirmed | Telemetry is on by default with no runtime notice |
 | [TV-10](#tv-10) | TurboVault | low | suggestion | Generated `dbt_project.yml` has an empty `vars:` block by default |
 | [TV-11](#tv-11) | TurboVault | **high** | confirmed | `project init --config` silently drops the `default_*` source-value settings from `config.yml` |
-| [DV-01](#dv-01) | datavault4dbt | medium | confirmed + by code reading | `first_day_of_week` has no per-adapter fallback: wrong week start on 5 adapters when the var is not copied |
+| [DV-01](#dv-01) | datavault4dbt | medium | reported [#541](https://github.com/ScalefreeCOM/datavault4dbt/issues/541) | `first_day_of_week` has no per-adapter fallback: wrong week start on 5 adapters when the var is not copied |
 | [DV-02](#dv-02) | datavault4dbt | low | confirmed | `dbt_project.yml` still says `version: 2.0.0` at tag `v2.4.0` |
 | [Q-01](#q-01) | both | question | — | PIT rows for every snapshot since 2020-01-01, before any data exists |
 | [Q-02](#q-02) | datavault4dbt | question | — | Reference table view exposes the ghost record as a business row |
